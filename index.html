@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fickle — Product Identity: The Case for a GS1 Spine</title>
+<meta name="description" content="Why Fickle's product catalogue must be built on verified global product identity — and why a Google Business Profile-sourced catalogue is catastrophic.">
+<style>
+  :root{
+    --ink:#1A1626; --teal:#5B2A9E; --teal-d:#43207A; --sea:#7C3FD4; --mint:#9D6BE8;
+    --pale:#EFE8FA; --cloud:#FFFFFF; --white:#FFFFFF; --mute:#6B6577; --line:#E4E0EC;
+    --head:#211C2E; --heading:#2A2435;
+    --amber:#9A6A12; --amber-bg:#F7EFDD; --amber-line:#EAD9AE;
+    --red:#A32D2D; --red-bg:#FBEAEA; --red-line:#F3D6CE;
+    --green:#0B4A2E; --green-bg:#EAF6F0; --green-line:#BEE3CE;
+    --info-line:#DCCFF0;
+    --coral:#C75341; --coral-bg:#FCF1EE; --coral-line:#F3D6CE; --coral-d:#8A4034; --coral-m:#A6685C;
+    --brand-bg:#EEEDFE; --brand-fg:#534AB7;
+    --shadow:0 1px 3px rgba(26,22,38,.06),0 8px 24px rgba(26,22,38,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:#F7F6FA;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+
+  header{background:var(--white);color:var(--head);padding:38px 0 30px;border-bottom:1px solid var(--line)}
+  header .kicker{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:10px}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-size:36px;font-weight:700;letter-spacing:-.5px;line-height:1.1;color:var(--head)}
+  header h1 span{color:var(--teal)}
+  header p{margin-top:12px;font-size:15px;color:#5A5468;max-width:760px;line-height:1.65}
+  header .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:18px;font-size:12px;color:#8A8398}
+  header .meta b{color:#3A3447;font-weight:600}
+
+  .tabbar{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(26,22,38,.03)}
+  .tabs{display:flex;gap:1px;overflow-x:auto;scrollbar-width:none;max-width:1140px;margin:0 auto;padding:0 28px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:15px 14px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:500;
+    color:var(--mute);border-bottom:2.5px solid transparent;white-space:nowrap;font-family:inherit;
+    transition:color .15s,border-color .15s;display:flex;align-items:center;gap:7px}
+  .tab .n{font-size:11px;font-weight:600;background:#EFEDF4;color:var(--mute);border-radius:5px;padding:1px 7px}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+  .tab.active .n{background:var(--pale);color:var(--teal-d)}
+
+  .panel{display:none;padding:34px 0 80px;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:none}}
+  .panel-head .area{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-weight:600}
+  .panel-head h2{font-family:Georgia,serif;font-size:28px;font-weight:700;letter-spacing:-.4px;margin-top:4px;line-height:1.15;color:#211C2E}
+
+  .exec{background:#F4F3F8;color:#3A3447;border-left:3px solid var(--teal);border-radius:14px;padding:22px 26px;margin:22px 0 30px}
+  .exec .lbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:8px}
+  .exec p{font-size:15px;line-height:1.65}
+  .exec p+p{margin-top:10px}
+  .exec b{color:#211C2E;font-weight:700}
+
+  .block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:20px;box-shadow:var(--shadow)}
+  .block h3{font-size:17px;font-weight:700;color:#211C2E;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+  .block h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:0 0 auto}
+  .block p{font-size:14.5px;color:#4A445A;margin-bottom:12px}
+  .block p:last-child{margin-bottom:0}
+  .block b{color:#211C2E}
+
+  ul.li{list-style:none;margin:6px 0 0}
+  ul.li li{font-size:14.5px;color:#4A445A;padding:9px 0 9px 24px;position:relative;border-bottom:1px solid #F0EEF5}
+  ul.li li:last-child{border-bottom:none}
+  ul.li li:before{content:"";position:absolute;left:4px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+  ul.li li b{color:#211C2E}
+
+  ol.steps{list-style:none;counter-reset:s;margin-top:6px}
+  ol.steps li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid #F0EEF5;font-size:14.5px;color:#4A445A}
+  ol.steps li:last-child{border-bottom:none}
+  ol.steps li:before{content:counter(s);position:absolute;left:0;top:13px;width:28px;height:28px;border-radius:8px;
+    background:var(--pale);color:var(--teal-d);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  ol.steps li b{color:#211C2E;display:block;margin-bottom:2px}
+
+  table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+  th{text-align:left;padding:10px 12px;background:#F6F4FA;color:#4A445A;font-weight:600;font-size:12px;
+    letter-spacing:.4px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid #F0EEF5;color:#4A445A;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td b{color:#211C2E}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+
+  .callout{display:flex;gap:12px;border-radius:12px;padding:16px 18px;margin-top:16px;font-size:14px;line-height:1.6}
+  .callout .ic{flex:0 0 auto;font-size:15px;line-height:1.5}
+  .co-teal{background:var(--pale);border:1px solid var(--info-line);color:#3D2168}
+  .co-teal b{color:var(--teal-d)}
+  .co-red{background:var(--red-bg);border:1px solid var(--red-line);color:#8A4034}
+  .co-red b{color:var(--red)}
+  .co-green{background:var(--green-bg);border:1px solid var(--green-line);color:#0B4A2E}
+  .co-green b{color:var(--green)}
+  .co-amber{background:var(--amber-bg);border:1px solid var(--amber-line);color:#6B4A0D}
+  .co-amber b{color:var(--amber)}
+
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:#FBFAFD;border:1px solid var(--line);border-radius:11px;padding:16px 17px}
+  .card .t{font-weight:700;font-size:14px;color:#211C2E;margin-bottom:5px}
+  .card .s{font-size:13px;color:#5F5972;line-height:1.55}
+  .card .big{font-family:Georgia,serif;font-size:27px;font-weight:700;color:var(--teal);line-height:1.1}
+  .card .biglbl{font-size:12px;color:#6B6577;margin-top:5px}
+
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+  .vs .col{border-radius:12px;padding:18px 20px;border:1px solid}
+  .vs .good{background:var(--green-bg);border-color:var(--green-line)}
+  .vs .bad{background:var(--red-bg);border-color:var(--red-line)}
+  .vs .col .h{font-weight:700;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+  .vs .good .h{color:var(--green)}
+  .vs .bad .h{color:var(--red)}
+  .vs .col ul{list-style:none}
+  .vs .col li{font-size:13.5px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.05);line-height:1.5}
+  .vs .col li:last-child{border-bottom:none}
+  .vs .good li{color:#0B4A2E}
+  .vs .bad li{color:#8A4034}
+
+  .keyline{background:var(--head);color:#fff;border-radius:12px;padding:20px 24px;margin-top:18px}
+  .keyline .l{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mint);font-weight:600;margin-bottom:7px}
+  .keyline p{font-size:15.5px;line-height:1.6;color:#EDEAF3;margin:0}
+  .keyline b{color:#fff}
+
+  /* calculator */
+  .calc{background:var(--coral-bg);border:1px solid var(--coral-line);border-radius:12px;padding:20px;margin-top:6px}
+  .calc .row{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .calc label{font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:600;color:var(--coral-d);min-width:150px}
+  .calc input[type=range]{flex:1;min-width:180px;accent-color:var(--coral)}
+  .calc .val{font-family:ui-monospace,monospace;font-weight:700;color:var(--teal-d);min-width:44px;text-align:right;font-size:14px}
+  .calc .out{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+  .calc .out .b{border-radius:11px;padding:16px 18px;text-align:center;border:1px solid;background:#fff}
+  .calc .out .spine{background:var(--green-bg);border-color:var(--green-line)}
+  .calc .out .gbp{background:var(--red-bg);border-color:var(--red-line)}
+  .calc .out .num{font-family:Georgia,serif;font-size:34px;font-weight:700;line-height:1.1}
+  .calc .out .spine .num{color:var(--green)}
+  .calc .out .gbp .num{color:var(--red)}
+  .calc .out .lbl{font-size:12.5px;margin-top:6px;font-weight:600}
+  .calc .out .spine .lbl{color:#0B4A2E}
+  .calc .out .gbp .lbl{color:#8A4034}
+  .calc .out .sub{font-size:11.5px;color:var(--coral-m);margin-top:4px}
+
+  .svgbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;margin-top:6px}
+  .svgbox svg{display:block;min-width:900px;width:100%;height:auto}
+
+  .ladder{position:relative;padding-left:30px;margin-top:8px}
+  .ladder:before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--green),var(--coral))}
+  .rung{position:relative;padding:12px 0 12px 20px}
+  .rung:before{content:"";position:absolute;left:-26px;top:19px;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--teal)}
+  .rung .rt{font-weight:700;font-size:14.5px;color:#211C2E}
+  .rung .rs{font-size:13.5px;color:#5F5972;margin-top:3px}
+  .rung .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+  .tag-ok{background:var(--green-bg);color:var(--green)}
+  .tag-warn{background:var(--coral-bg);color:var(--coral-d)}
+
+  footer{border-top:1px solid var(--line);background:#fff;padding:26px 0;font-size:12.5px;color:#8A8398}
+  footer b{color:#4A445A}
+
+  @media(max-width:820px){
+    .g2,.g3,.g4,.vs,.calc .out{grid-template-columns:1fr}
+    header h1{font-size:29px}
+    .block{padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Fickle · Architecture Position Paper</div>
+    <h1>One product, <span>fifty offers</span>.</h1>
+    <p>Why Fickle's product catalogue must be built on verified global product identity — the difference between a system we can sell intelligence from, and one we can't.</p>
+    <div class="meta">
+      <span><b>Status:</b> For decision</span>
+      <span><b>Version:</b> 1.0</span>
+      <span><b>Refs:</b> ARCH-001 · DEC-001 · RISK-001 · MET-001 · UX-001</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabbar">
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="wrap" id="panels"></div>
+
+<footer>
+  <div class="wrap">
+    <b>Fickle — internal architecture paper.</b> Not legal advice; jurisdictional points (AU / EU-UK / US) require qualified counsel.
+    Edit the <span class="mono">CONTENT</span> object at the top of this file to update — no build step required.
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   EDIT CONTENT HERE. Everything below the CONTENT object is layout/logic.
+   To update this site: change the text here, save, redeploy. No build step.
+   ========================================================================= */
+const CONTENT = {
+
+  /* ---------------------------------------------------------------- TAB 1 */
+  overview: {
+    area: "Start here", title: "The core message",
+    exec: [
+      "A product has <b>one true identity</b>, and the <b>manufacturer owns it</b>. Fifty retailers can sell that product — that is <b>fifty offers, one product</b>.",
+      "The <b>GTIN</b> (the manufacturer's global identifier, administered by GS1) is the one attribute all fifty sellers <b>share</b>. The <b>SKU</b> is what all fifty sellers <b>differ on</b>. You can only join fifty sellers on the thing they have in common.",
+      "Build identity on what they share → a catalogue we can sell market intelligence from. Build it on what they differ on — or on a guess — → fifty copies of one product, and <b>nothing worth selling</b>."
+    ],
+    messages: [
+      { t:"Identity is owned, not invented", s:"The brand owner licenses a GS1 prefix and assigns the GTIN. A retailer never owns the identity of a product it resells — only its offer of it." },
+      { t:"Resolve, never create", s:"Fickle may propose a match to a verified product and extract identifiers from user text. It must never originate canonical identity." },
+      { t:"Users add, authority verifies", s:"Users can absolutely add products — by confirming or scanning a real identifier, not by typing into a blank field. Nobody is ever told 'no'." },
+      { t:"Coverage is fixable; integrity is not", s:"A missing product is a lookup problem that improves daily. A fabricated product is permanent, unrecoverable corruption of the asset we sell." },
+      { t:"Reviews attach to the record, not the product", s:"If the record is a construction, every reviewer is reviewing a perception that may correspond to no real product at all." },
+      { t:"GBP gives us the offer layer", s:"A Google Business Profile tile is a retailer's shop window. It contains none of the fixed identity layer — and no key to ever reassemble it." }
+    ],
+    stakes: [
+      { big:"1", lbl:"true identity per product — assigned by the manufacturer" },
+      { big:"50+", lbl:"retailer offers, SKUs, prices and titles for that same product" },
+      { big:"0", lbl:"GTINs present in a Google Business Profile tile" }
+    ],
+    key: "If we get identity right, everything above it works. If we get it wrong, nothing above it can be trusted — and the error is not recoverable once reviews have accumulated against fabricated products."
+  },
+
+  /* ---------------------------------------------------------------- TAB 2 */
+  identity: {
+    area: "Best practice", title: "The GS1-led identity spine",
+    exec: [
+      "<b>GS1</b> is the global standards body that administers the numbering system the world uses to identify products. It issues company prefixes to brand owners, who assign a unique <b>GTIN</b> to each product. UPC, EAN, JAN and ISBN are regional barcode formats that carry a GTIN.",
+      "It is the plumbing of physical commerce — checkout, logistics, customs, healthcare traceability — and the identity gate for digital marketplaces. <b>Amazon and Google both validate GTINs against GS1 before a listing can exist.</b>"
+    ],
+    truth: [
+      { t:"A product is what the ITEM is", s:"Brand, model, formulation, size, colour, packaging. Change the item → new product, new GTIN." },
+      { t:"NOT who sells it", s:"Change the seller, price, listing title or photo → nothing about the product has changed." },
+      { t:"The manufacturer holds it", s:"Always. They license the GS1 prefix and assign the GTIN. A retailer owns its offer, never the identity." }
+    ],
+    correction: "<b>Important correction — retailers are not the problem.</b> A retailer who enters the correct GTIN in their backend and pastes the manufacturer's description and RRP is <b>doing it right</b>. They are pointing at the manufacturer's identity, not replacing it. So the tempting phrase <i>“a SKU is applied per retailer, therefore it's a different product every time it's listed”</i> is <b>not true of reality</b> — but it <b>is</b> true of any system that treats the listing as the product. <b>Fragmentation is not caused by retailers. It is caused by systems that mistake a retailer's listing for a product identity.</b>",
+    gtinSku: [
+      ["Assigned by","The <b>manufacturer</b>, via GS1","The <b>seller</b>, internally"],
+      ["Scope","Global — identical everywhere","Local — arbitrary to that seller"],
+      ["Across 50 sellers","<b>One identical value</b>","<b>50 different values</b>"],
+      ["Purpose","Product identity","Inventory management"],
+      ["Usable as a join key?","<b>Yes</b>","No"]
+    ],
+    analogy: "Fifty shops can sell the same book. It's still one book. Each shop has its own shelf label — that's the <b>SKU</b>. The ISBN on the cover is the same in every shop — that's the <b>GTIN</b>. Catalogue by shelf label and you get fifty books. Catalogue by ISBN and you get one book with fifty prices.",
+    myth: "<b>Myth: “one GTIN with a variant multiplier.”</b> No such thing. Three colours = <b>three GTINs</b>. They are <b>grouped</b> under one model/family (Google's <span class='mono'>item_group_id</span>, Amazon's parent/child) — but grouping is not sharing an identifier. For Fickle the <b>model</b> is the hero node (what shoppers compare), with variant GTINs rolling up into it.",
+    precedent: [
+      { t:"Identity is a precondition", s:"You cannot create an Amazon listing without a GTIN. There is never a fabricated-then-corrected phase." },
+      { t:"Authority is borrowed, not invented", s:"Amazon anchors to GS1 — neutral, global, already populated by the manufacturer. It merely checks." },
+      { t:"Enforced, not requested", s:"The GTIN is validated against the GS1 registry and the brand must match the registered owner, or the listing is suppressed." },
+      { t:"Consequences bound to identity", s:"Flag a product for a wrong GTIN and its reviews are lost. Content is only worth something bound to a verified referent." }
+    ],
+    precedentNote: "<b>And the honest part — scale forced it.</b> Amazon did not arrive here from elegance. A marketplace with millions of sellers listing overlapping products cannot function on fuzzy name-matching: duplicate pages, hijacked listings, fragmented reviews, counterfeit ambiguity. They hit the exact failure modes we are trying to avoid, at planet scale, and the verified-identity spine is what they were <i>forced</i> to build. <b>We can adopt by design what the incumbent learned under fire.</b>"
+  },
+
+  /* ---------------------------------------------------------------- TAB 3 */
+  search: {
+    area: "The differentiator", title: "Search & add — without letting users invent identity",
+    objection: "“It would be incredibly frustrating if a user came to Fickle to review a product, or get advice on something they're about to buy, and it wasn't there. We want add-to-database functionality.”",
+    concede: "<b>The objection is legitimate.</b> A dead end at the moment of intent is a genuine product failure, and “the architecture is correct” is no comfort to a user staring at <i>product not found</i>. <b>But it rests on a false binary</b> — that we must choose between rigorous identity and user-added products. We don't.",
+    principle: "Users can add products. Users cannot define identity. The user <b>contributes</b>; the <b>authority verifies</b>. The user is never told “no” — they are asked <b>“which one?”</b>",
+    rungs: [
+      { t:"Match generously in the Fickle catalogue", tag:"ok", s:"Fuzzy search across names, brands, aliases (Breville ≡ Sage) and model numbers, with typo tolerance. Most “not in the database” moments are failed matching, not genuine absence." },
+      { t:"Look up against external authority — the key move", tag:"ok", s:"Query a GTIN-keyed source (Verified by GS1, and/or a licensed catalogue such as Syndigo or Icecat). The user picks from real, verified candidates. The product is new to Fickle, but it is not new to the world — that is a coverage problem solved by a lookup, not an identity problem requiring a guess." },
+      { t:"Let the user contribute the identifier — scan the barcode", tag:"ok", s:"They own the product, or are standing in front of it. Two seconds, more engaging than typing a name, and it turns a passive searcher into a contributor. This is the highest-leverage UX in the entire flow." },
+      { t:"Provisional node — genuine miss, still not blocked", tag:"warn", s:"No GTIN, no match (handmade, DTC, private label). The user CAN still create it. It enters flagged as unverified, collects reviews and consideration signal, and is quarantined from the intelligence layer until verified." },
+      { t:"Reconcile — never duplicate", tag:"ok", s:"When a GTIN later surfaces, the provisional node is absorbed into the canonical record. The user's contribution is not discarded — it is promoted." }
+    ],
+    why: [
+      { t:"The user is never blocked", s:"The objection assumes a wall. There is no wall — there is a ladder, and every rung ends in the user reviewing or asking for advice." },
+      { t:"“Which one?” beats a silent fabrication", s:"Users find it far more frustrating to review a product and later discover wrong specs or a wrong variant, than to spend two seconds picking the right one." },
+      { t:"Contribution ≠ authorship", s:"Wikipedia: anyone contributes, sourcing rules govern. Amazon: any seller lists, the GTIN must validate. Neither lets contributors invent ground truth." },
+      { t:"Coverage is fixable; integrity is not", s:"Lookup coverage improves daily. Fabricated nodes with reviews attached cannot be un-poisoned. That is the trade." }
+    ],
+    laundered: "<b>Why a non-GS1 “suggestion” is worse than a blank field.</b> If the user types a product and Fickle suggests something <i>not anchored in GS1</i>, the suggestion is a guess dressed as an answer — and the user's tap <b>ratifies</b> it. They can't verify it, so they confirm on trust. It may be the wrong variant, a stale listing, a bundle, or another company's product — and they won't catch it, because they came to review, not to audit our catalogue. It is first-writer lock-in <b>with a user's fingerprint on it</b>: every later user sees a product a real person appears to have confirmed. And we could never detect the failure, because we never checked against an authority. <b>A suggestion not driven by GS1 doesn't remove the guess — it launders it, by getting the user to sign off on it. That is worse than a blank field: the fabrication now has a witness.</b>",
+    line: "“Users can absolutely add products — they just add them by confirming or scanning a real identifier, rather than typing a name into a blank field. It's one extra tap, and it's the difference between a catalogue we can sell intelligence from and one we can't.”"
+  },
+
+  /* ---------------------------------------------------------------- TAB 4 */
+  gbp: {
+    area: "Red alert", title: "Google Business Profile — what it actually gives us",
+    exec: [
+      "The proposal: read products from businesses' Google Business Profile tiles, have an AI fill in the details, save that as a product, and treat it as the core record users review — then reach out with “someone submitted your product, come claim it.”",
+      "<b>A GBP tile lives entirely below the identity boundary.</b> It is a retailer's <i>listing</i> — free-text title, their photo, their price. It contains <b>none of the fixed layer</b>. GBP hands us the <b>offer layer</b> and asks us to pretend it is the <b>product layer</b>."
+    ],
+    whatItIs: [
+      { t:"A business directory, not a product system", s:"GBP Products are per-business marketing tiles. Google's own editor is designed to showcase featured products — merchants are advised to feature ~15–50 items, not full inventory." },
+      { t:"Free text, no barcode required", s:"Merchants can upload products through the product editor without barcodes. There is no canonical key to join on — only merchant-written names." },
+      { t:"Duplication IS the data model", s:"One product sold by 300 shops becomes up to 300 separate tiles. Sourcing identity from GBP doesn't solve duplication — it reproduces it by construction." },
+      { t:"Partial and skewed coverage", s:"Many manufacturers and pure e-commerce brands maintain no tiles at all. The resulting catalogue is biased and incomplete before it even starts." }
+    ],
+    irony: "<b>The irony:</b> Google's real product-identity backbone <b>is GTIN/GS1</b> — Merchant Center runs on it and verifies ownership against the GS1 registry. “Use Google”, done correctly, resolves to “use GTIN/GS1.” The GBP proposal reaches <i>past</i> the identifier Google itself mandates and grabs the local-SEO storefront feature that does no cross-seller identity at all.",
+    catastrophe: [
+      "It harvests the <b>most variable, least authoritative</b> data in the entire chain and treats it as canonical.",
+      "One car seat becomes 50 “products”; the three colour variants scatter unpredictably (some tiles name the colour, some don't).",
+      "<b>There is no GTIN in a GBP tile — so there is no key to ever put them back together.</b> The fragmentation is permanent, not a cleanup task.",
+      "AI then fills the gaps by guessing, so each fragment carries <b>fabricated specs and a fabricated identifier</b>: divergent fake products bearing a real brand's name.",
+      "<b>Ordering inversion:</b> the reseller's tile is saved first and becomes canonical — so when the manufacturer's real product arrives, it is treated as a duplicate to be reconciled <i>against a reseller's marketing copy</i>.",
+      "Reviews accrue to the fabrication and <b>harden</b> it: bad identity → mis-joined signal → corrupted aggregate → future mentions match the corruption."
+    ],
+    manufacturer: "“That's not my product. I never released that variant, I don't set that price, that's not my image. I didn't submit it — you scraped a reseller's Google listing and had an AI invent the rest, then put my name on it. I own the GTIN; a retailer's tile doesn't speak for my brand. And now the whole market is reviewing a version of my product that doesn't exist. Show me where every field came from.”",
+    manufacturerNote: "Our honest answer — “AI-assumed from a GBP scrape” — is the answer that starts the legal letter. <b>And this manufacturer is the exact customer we want to sell Listen and Research to.</b> Their next sentence is: <i>“if you fabricated my product, why would I trust a single number you sell me?”</i>",
+    legal: [
+      ["Trademark / false association","Brand name + product attached to AI-generated specs, price, or a non-existent variant. Nominative use protects <i>referencing</i> a brand — not fabricating its data or implying endorsement."],
+      ["Product disparagement","Negative reviews landing on an invented record bearing a manufacturer's name. <b>Intermediary shields (e.g. s230) protect hosting <i>users'</i> content — but we authored the false product frame.</b> That's our own content."],
+      ["Misleading conduct","Wrong price/specs and implied manufacturer involvement — <b>AU Consumer Law s18</b> (home jurisdiction) and <b>US FTC Act §5</b>."],
+      ["Deceptive provenance + spam","“Someone submitted your product” is a false statement about how the record originated. Outreach triggers CAN-SPAM, Spam Act 2003, TCPA."],
+      ["Data sourcing / IP","Harvesting GBP to build a competing catalogue likely breaches Google's terms; the tile's photos and copy belong to the uploading business."]
+    ],
+    legalLine: "<b>The through-line:</b> hosting reviews is defensible. <b>Publishing a fabricated, trademark-bearing product that attracts disparaging content is our own act — and publishing is where liability attaches.</b>",
+    key: "GBP is a database of shop windows, not of products. No amount of AI can reconstruct an identity from the one source that structurally never contained it."
+  },
+
+  /* ---------------------------------------------------------------- TAB 5 */
+  decide: {
+    area: "Next", title: "Decisions & roadmap",
+    exec: ["Identity is a <b>join key, not a late-stage feature</b>. It must be settled before Listen and Research are engineered, because the metric that makes those surfaces sellable is defined <i>over</i> it. Retrofitting a spine after signal has accreted against store-scoped or fabricated objects is a costly migration — and, past a point, an impossible one."],
+    decisions: [
+      { t:"Adopt the GS1-anchored spine as the catalogue anchor?", s:"Gates everything below. Recommended: yes.", who:"Product + Eng" },
+      { t:"Model-level as the hero tier?", s:"Variant GTINs roll up into a model FPID — because GTINs sit at variant level, but shoppers compare at model level.", who:"Product" },
+      { t:"External data source for Rung 2", s:"Verified by GS1 vs a licensed catalogue (Syndigo / Icecat / other), or both. Rung 2 is load-bearing — the grace of the whole UX depends on lookup coverage.", who:"Eng + Commercial" },
+      { t:"Confidence threshold for auto-resolution", s:"Below it, hold the mention unresolved rather than write in an assumed product. Bias to precision: a wrong merge is worse than a missed merge.", who:"Eng" },
+      { t:"Provisional node policy", s:"Visibility of the unverified flag, quarantine rules, expiry, and who approves promotion to canonical.", who:"Product" },
+      { t:"Generational policy", s:"Do v1 and v2 of a model share an FPID by default, or split?", who:"Product" }
+    ],
+    seq: [
+      { p:"Now", t:"Ratify the principle", s:"Users add, authority verifies. Resolve, never create. This is the decision everything else waits on." },
+      { p:"Next", t:"Prototype the resolution ladder", s:"Build it in Lovable and instrument drop-off at each rung. If most attempts resolve at rungs 1–2, the friction concern is empirically small — and the argument is settled with data rather than opinion." },
+      { p:"Then", t:"Specify the product master", s:"FPID, identifier tiers, alias tables, confidence scores, merge log — as a companion to the 34-field data dictionary." },
+      { p:"Gate","t":"Listen & Research", s:"Only sellable once identity is verified and density clears the k=50 floor. The spine is the precondition for the product we monetise." }
+    ],
+    key: "The honest cost: this is slower than seeding from a scrape. That difficulty is the moat. No incumbent occupies our convergence precisely because doing this correctly is expensive — and anyone who shortcuts it produces confident noise and forfeits the trust that is the entire product."
+  }
+};
+
+/* ============================================================================
+   LAYOUT / LOGIC — you shouldn't need to touch anything below this line.
+   ========================================================================= */
+
+const CARSEAT_SVG = `<svg viewBox="0 0 1120 860" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#8A8398"/>
+    </marker>
+    <marker id="arDark" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#5B2A9E"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="860" fill="#ffffff"/>
+
+  <!-- TITLE -->
+  <text x="40" y="42" font-size="23" font-weight="700" fill="#211C2E">Product Identity Flow — worked example: a car seat</text>
+  <text x="40" y="66" font-size="14" fill="#6B6577">Where identity is FIXED by the manufacturer, and where it becomes CUSTOMISED by the retailer.</text>
+
+  <!-- ================= FIXED ZONE ================= -->
+  <rect x="30" y="88" width="1060" height="392" rx="12" fill="#F7F5FC" stroke="#DCCFF0" stroke-width="1.5"/>
+  <rect x="30" y="88" width="1060" height="30" rx="12" fill="#5B2A9E"/>
+  <rect x="30" y="106" width="1060" height="12" fill="#5B2A9E"/>
+  <text x="46" y="109" font-size="13" font-weight="700" fill="#ffffff">FIXED · GLOBAL · MANUFACTURER-OWNED — one true product identity</text>
+  <text x="1074" y="109" font-size="12" font-weight="600" fill="#D9C9F2" text-anchor="end">Same everywhere on earth</text>
+
+  <!-- L0 GS1 -->
+  <rect x="60" y="136" width="200" height="60" rx="8" fill="#ffffff" stroke="#5B2A9E" stroke-width="2"/>
+  <text x="160" y="160" font-size="14" font-weight="700" fill="#5B2A9E" text-anchor="middle">GS1</text>
+  <text x="160" y="180" font-size="11" fill="#5A5468" text-anchor="middle">Global standards authority</text>
+  <text x="272" y="162" font-size="11" fill="#6B6577">issues company prefix →</text>
+  <line x1="260" y1="172" x2="410" y2="172" stroke="#8A8398" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- L1 Manufacturer -->
+  <rect x="416" y="136" width="230" height="60" rx="8" fill="#ffffff" stroke="#5B2A9E" stroke-width="2"/>
+  <text x="531" y="160" font-size="14" font-weight="700" fill="#5B2A9E" text-anchor="middle">MANUFACTURER (Britax)</text>
+  <text x="531" y="180" font-size="11" fill="#5A5468" text-anchor="middle">Assigns + registers every GTIN</text>
+  <text x="662" y="155" font-size="11" font-weight="600" fill="#5B2A9E">HOLDS THE IDENTITY</text>
+  <text x="662" y="172" font-size="10.5" fill="#6B6577">A retailer never owns the identity of</text>
+  <text x="662" y="186" font-size="10.5" fill="#6B6577">a product it resells — only its offer.</text>
+
+  <line x1="531" y1="196" x2="531" y2="222" stroke="#5B2A9E" stroke-width="1.5" marker-end="url(#arDark)"/>
+
+  <!-- L2 Model -->
+  <rect x="356" y="226" width="350" height="56" rx="8" fill="#EFE8FA" stroke="#5B2A9E" stroke-width="2"/>
+  <text x="531" y="248" font-size="13.5" font-weight="700" fill="#211C2E" text-anchor="middle">MODEL / PRODUCT FAMILY</text>
+  <text x="531" y="268" font-size="12" fill="#5B2A9E" text-anchor="middle">"Britax Safe-n-Sound b-first" · MPN BF2024</text>
+  <text x="726" y="252" font-size="10.5" fill="#6B6577">The thing shoppers compare.</text>
+  <text x="726" y="267" font-size="10.5" fill="#6B6577">Fickle's hero node (FPID).</text>
+
+  <!-- fan out lines -->
+  <line x1="531" y1="282" x2="531" y2="298" stroke="#5B2A9E" stroke-width="1.5"/>
+  <line x1="175" y1="298" x2="887" y2="298" stroke="#5B2A9E" stroke-width="1.5"/>
+  <line x1="175" y1="298" x2="175" y2="322" stroke="#5B2A9E" stroke-width="1.5" marker-end="url(#arDark)"/>
+  <line x1="531" y1="298" x2="531" y2="322" stroke="#5B2A9E" stroke-width="1.5" marker-end="url(#arDark)"/>
+  <line x1="887" y1="298" x2="887" y2="322" stroke="#5B2A9E" stroke-width="1.5" marker-end="url(#arDark)"/>
+
+  <!-- L3 Variants = separate GTINs -->
+  <text x="60" y="316" font-size="11.5" font-weight="700" fill="#5B2A9E">VARIANTS</text>
+  <text x="60" y="331" font-size="10.5" fill="#6B6577">Colour changes</text>
+  <text x="60" y="345" font-size="10.5" fill="#6B6577">the ITEM →</text>
+  <text x="60" y="359" font-size="10.5" font-weight="700" fill="#211C2E">each gets its</text>
+  <text x="60" y="373" font-size="10.5" font-weight="700" fill="#211C2E">OWN GTIN</text>
+
+  <rect x="80" y="326" width="190" height="72" rx="8" fill="#ffffff" stroke="#9D6BE8" stroke-width="2"/>
+  <text x="175" y="348" font-size="12" font-weight="600" fill="#211C2E" text-anchor="middle">Charcoal</text>
+  <text x="175" y="368" font-size="11" font-weight="700" fill="#5B2A9E" text-anchor="middle" font-family="ui-monospace, monospace">GTIN 93•••011</text>
+  <text x="175" y="386" font-size="10" fill="#6B6577" text-anchor="middle">one product</text>
+
+  <rect x="436" y="326" width="190" height="72" rx="8" fill="#ffffff" stroke="#9D6BE8" stroke-width="2"/>
+  <text x="531" y="348" font-size="12" font-weight="600" fill="#211C2E" text-anchor="middle">Slate Grey</text>
+  <text x="531" y="368" font-size="11" font-weight="700" fill="#5B2A9E" text-anchor="middle" font-family="ui-monospace, monospace">GTIN 93•••028</text>
+  <text x="531" y="386" font-size="10" fill="#6B6577" text-anchor="middle">one product</text>
+
+  <rect x="792" y="326" width="190" height="72" rx="8" fill="#ffffff" stroke="#9D6BE8" stroke-width="2"/>
+  <text x="887" y="348" font-size="12" font-weight="600" fill="#211C2E" text-anchor="middle">Navy</text>
+  <text x="887" y="368" font-size="11" font-weight="700" fill="#5B2A9E" text-anchor="middle" font-family="ui-monospace, monospace">GTIN 93•••035</text>
+  <text x="887" y="386" font-size="10" fill="#6B6577" text-anchor="middle">one product</text>
+
+  <!-- myth buster -->
+  <rect x="80" y="412" width="902" height="52" rx="8" fill="#FBEAEA" stroke="#F3D6CE" stroke-width="1.5"/>
+  <text x="98" y="433" font-size="12" font-weight="700" fill="#A32D2D">MYTH: "one GTIN with a variant multiplier"</text>
+  <text x="98" y="452" font-size="11.5" fill="#8A4034">No. Three colours = THREE GTINs. They are grouped as one MODEL (a family), but each sellable variant carries its own GTIN. Grouping ≠ sharing an identifier.</text>
+
+  <!-- ============ THE LINE ============ -->
+  <line x1="30" y1="500" x2="1090" y2="500" stroke="#211C2E" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <rect x="392" y="486" width="336" height="28" rx="14" fill="#211C2E"/>
+  <text x="560" y="505" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">▼ THE BOUNDARY — the moment of listing ▼</text>
+
+  <!-- ================= CUSTOMISED ZONE ================= -->
+  <rect x="30" y="522" width="1060" height="234" rx="12" fill="#FCF1EE" stroke="#F3D6CE" stroke-width="1.5"/>
+  <rect x="30" y="522" width="1060" height="30" rx="12" fill="#8A4034"/>
+  <rect x="30" y="540" width="1060" height="12" fill="#8A4034"/>
+  <text x="46" y="543" font-size="13" font-weight="700" fill="#ffffff">CUSTOMISED · LOCAL · RETAILER-OWNED — the OFFER, not the product</text>
+  <text x="1074" y="543" font-size="12" font-weight="600" fill="#F3D6CE" text-anchor="end">Different at every seller</text>
+
+  <text x="52" y="578" font-size="11.5" fill="#8A4034">Take ONE variant — <tspan font-weight="700" font-family="ui-monospace, monospace">Charcoal · GTIN 93•••011</tspan> — and let 50 retailers sell it. The product does not change. Only the wrapper does.</text>
+
+  <line x1="175" y1="398" x2="175" y2="590" stroke="#8A4034" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+
+  <rect x="60" y="596" width="228" height="98" rx="8" fill="#ffffff" stroke="#F3D6CE" stroke-width="1.5"/>
+  <text x="174" y="617" font-size="12" font-weight="700" fill="#211C2E" text-anchor="middle">Baby Barn</text>
+  <text x="76" y="637" font-size="10.5" fill="#5A5468">SKU:</text>
+  <text x="272" y="637" font-size="10.5" font-weight="700" fill="#8A4034" text-anchor="end" font-family="ui-monospace, monospace">BB-CS-4471</text>
+  <text x="76" y="655" font-size="10.5" fill="#5A5468">Price:</text>
+  <text x="272" y="655" font-size="10.5" fill="#211C2E" text-anchor="end">$549</text>
+  <text x="76" y="673" font-size="10.5" fill="#5A5468">Title:</text>
+  <text x="272" y="673" font-size="9.5" fill="#211C2E" text-anchor="end">"Britax b-first Charcoal"</text>
+
+  <rect x="308" y="596" width="228" height="98" rx="8" fill="#ffffff" stroke="#F3D6CE" stroke-width="1.5"/>
+  <text x="422" y="617" font-size="12" font-weight="700" fill="#211C2E" text-anchor="middle">KidsCo</text>
+  <text x="324" y="637" font-size="10.5" fill="#5A5468">SKU:</text>
+  <text x="520" y="637" font-size="10.5" font-weight="700" fill="#8A4034" text-anchor="end" font-family="ui-monospace, monospace">KC-99812-A</text>
+  <text x="324" y="655" font-size="10.5" fill="#5A5468">Price:</text>
+  <text x="520" y="655" font-size="10.5" fill="#211C2E" text-anchor="end">$519</text>
+  <text x="324" y="673" font-size="10.5" fill="#5A5468">Title:</text>
+  <text x="520" y="673" font-size="9.5" fill="#211C2E" text-anchor="end">"Safe-n-Sound b first"</text>
+
+  <rect x="556" y="596" width="228" height="98" rx="8" fill="#ffffff" stroke="#F3D6CE" stroke-width="1.5"/>
+  <text x="670" y="617" font-size="12" font-weight="700" fill="#211C2E" text-anchor="middle">Amazon (3P)</text>
+  <text x="572" y="637" font-size="10.5" fill="#5A5468">SKU:</text>
+  <text x="768" y="637" font-size="10.5" font-weight="700" fill="#8A4034" text-anchor="end" font-family="ui-monospace, monospace">AMZ-772-XR</text>
+  <text x="572" y="655" font-size="10.5" fill="#5A5468">Price:</text>
+  <text x="768" y="655" font-size="10.5" fill="#211C2E" text-anchor="end">$575</text>
+  <text x="572" y="673" font-size="10.5" fill="#5A5468">Title:</text>
+  <text x="768" y="673" font-size="9.5" fill="#211C2E" text-anchor="end">"BRITAX Car Seat, Grey/Char"</text>
+
+  <rect x="804" y="596" width="228" height="98" rx="8" fill="#ffffff" stroke="#F3D6CE" stroke-width="1.5"/>
+  <text x="918" y="617" font-size="12" font-weight="700" fill="#211C2E" text-anchor="middle">Britax DIRECT</text>
+  <text x="820" y="637" font-size="10.5" fill="#5A5468">SKU:</text>
+  <text x="1016" y="637" font-size="10.5" font-weight="700" fill="#8A4034" text-anchor="end" font-family="ui-monospace, monospace">BFIRST-CHR</text>
+  <text x="820" y="655" font-size="10.5" fill="#5A5468">Price:</text>
+  <text x="1016" y="655" font-size="10.5" fill="#211C2E" text-anchor="end">$599 RRP</text>
+  <text x="820" y="673" font-size="10.5" fill="#5A5468">Title:</text>
+  <text x="1016" y="673" font-size="9.5" fill="#211C2E" text-anchor="end">"b-first, Charcoal"</text>
+
+  <text x="560" y="722" font-size="12.5" font-weight="700" fill="#211C2E" text-anchor="middle">Even the manufacturer selling direct is just another OFFER. 4 SKUs · 4 prices · 4 titles — still ONE GTIN, ONE product.</text>
+  <text x="560" y="742" font-size="11.5" fill="#8A4034" text-anchor="middle">A retailer entering the correct GTIN and pasting the RRP is doing it RIGHT — pointing at the manufacturer's identity, not replacing it.</text>
+
+  <!-- ============ THE RULE ============ -->
+  <rect x="30" y="774" width="1060" height="62" rx="10" fill="#211C2E"/>
+  <text x="560" y="800" font-size="14.5" font-weight="700" fill="#ffffff" text-anchor="middle">GTIN = what all 50 sellers SHARE   ·   SKU = what all 50 sellers DIFFER on</text>
+  <text x="560" y="822" font-size="12" fill="#8A8398" text-anchor="middle">Build identity on what they share → one product, fifty offers.   Build it on what they differ on → fifty "products", and nothing worth selling.</text>
+</svg>`;
+
+const TABS = [
+  { id:"overview", label:"Overview" },
+  { id:"identity", label:"The GS1 Spine" },
+  { id:"search",   label:"Search & Add" },
+  { id:"gbp",      label:"Why GBP is Catastrophic" },
+  { id:"decide",   label:"Decisions" }
+];
+
+const el = (h) => { const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstChild; };
+const exec = (arr) => `<div class="exec"><div class="lbl">In short</div>${arr.map(p=>`<p>${p}</p>`).join('')}</div>`;
+const head = (c) => `<div class="panel-head"><div class="area">${c.area}</div><h2>${c.title}</h2></div>`;
+const key  = (t) => `<div class="keyline"><div class="l">The line that decides it</div><p>${t}</p></div>`;
+
+function panelOverview(c){
+  return `${head(c)}${exec(c.exec)}
+  <div class="block"><h3><span class="dot"></span>The three numbers</h3>
+    <div class="grid g3">${c.stakes.map(s=>`<div class="card"><div class="big">${s.big}</div><div class="biglbl">${s.lbl}</div></div>`).join('')}</div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Core messages this paper delivers</h3>
+    <div class="grid g2">${c.messages.map(m=>`<div class="card"><div class="t">${m.t}</div><div class="s">${m.s}</div></div>`).join('')}</div>
+  </div>
+  ${key(c.key)}`;
+}
+
+function panelIdentity(c){
+  return `${head(c)}${exec(c.exec)}
+  <div class="block"><h3><span class="dot"></span>There is only one true product identity</h3>
+    <div class="grid g3">${c.truth.map(t=>`<div class="card"><div class="t">${t.t}</div><div class="s">${t.s}</div></div>`).join('')}</div>
+    <div class="callout co-amber"><span class="ic">◆</span><div>${c.correction}</div></div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>GTIN vs SKU — the asymmetry that decides everything</h3>
+    <table><thead><tr><th></th><th>GTIN</th><th>SKU</th></tr></thead><tbody>
+    ${c.gtinSku.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="callout co-teal"><span class="ic">◆</span><div><b>GTIN is what all 50 sellers SHARE. SKU is what all 50 sellers DIFFER on.</b> You can only join fifty sellers on the attribute they have in common.</div></div>
+    <div class="callout co-green"><span class="ic">📖</span><div>${c.analogy}</div></div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Worked example — a car seat</h3>
+    <div class="svgbox">${CARSEAT_SVG}</div>
+    <div class="callout co-red"><span class="ic">⚠️</span><div>${c.myth}</div></div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Try it — the fragmentation multiplier</h3>
+    <p>One model. Move the sliders and watch what each architecture produces from the <i>same</i> real-world facts.</p>
+    <div class="calc">
+      <div class="row"><label>Colour variants</label><input type="range" id="cv" min="1" max="8" value="3"><span class="val" id="cvv">3</span></div>
+      <div class="row"><label>Retailers selling it</label><input type="range" id="cr" min="1" max="120" value="50"><span class="val" id="crv">50</span></div>
+      <div class="out">
+        <div class="b spine"><div class="num" id="spineN">3</div><div class="lbl">products — GS1 spine</div><div class="sub" id="spineS"></div></div>
+        <div class="b gbp"><div class="num" id="gbpN">150</div><div class="lbl">“products” — listing-sourced</div><div class="sub">every listing becomes its own product · no key to rejoin them</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Precedent — how Amazon enforces this</h3>
+    <div class="grid g2">${c.precedent.map(p=>`<div class="card"><div class="t">${p.t}</div><div class="s">${p.s}</div></div>`).join('')}</div>
+    <div class="callout co-teal"><span class="ic">◆</span><div>${c.precedentNote}</div></div>
+  </div>`;
+}
+
+function panelSearch(c){
+  return `${head(c)}
+  <div class="block"><h3><span class="dot"></span>The objection</h3>
+    <div class="callout co-amber"><span class="ic">💬</span><div><i>${c.objection}</i></div></div>
+    <p style="margin-top:14px">${c.concede}</p>
+  </div>
+  ${key(c.principle)}
+  <div class="block" style="margin-top:20px"><h3><span class="dot"></span>The resolution ladder</h3>
+    <p>Each rung is attempted in order. The user descends only as far as needed — and <b>at every rung they complete their task</b>. The only thing that varies is whether the resulting node is canonical or provisional.</p>
+    <div class="ladder">${c.rungs.map(r=>`<div class="rung"><div class="rt">${r.t}<span class="tag tag-${r.tag}">${r.tag==='ok'?'canonical':'quarantined'}</span></div><div class="rs">${r.s}</div></div>`).join('')}</div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Why this is best practice, not a compromise</h3>
+    <div class="grid g2">${c.why.map(w=>`<div class="card"><div class="t">${w.t}</div><div class="s">${w.s}</div></div>`).join('')}</div>
+    <div class="callout co-red"><span class="ic">⚠️</span><div>${c.laundered}</div></div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>The line to hand the team</h3>
+    <div class="callout co-green"><span class="ic">✓</span><div><b>${c.line}</b></div></div>
+  </div>`;
+}
+
+function panelGbp(c){
+  return `${head(c)}${exec(c.exec)}
+  <div class="block"><h3><span class="dot"></span>What a GBP product feed actually is</h3>
+    <div class="grid g2">${c.whatItIs.map(w=>`<div class="card"><div class="t">${w.t}</div><div class="s">${w.s}</div></div>`).join('')}</div>
+    <div class="callout co-amber"><span class="ic">◆</span><div>${c.irony}</div></div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Spine vs listing-sourced — the same product, two architectures</h3>
+    <div class="vs">
+      <div class="col good"><div class="h">✓ GS1 spine — convergent</div><ul>
+        <li>Anchored to <b>the product</b></li>
+        <li>Same product, 50 sellers → <b>1 node, 50 offers</b></li>
+        <li>Join key: <b>GTIN</b> — global, verifiable</li>
+        <li>De-duplication is <b>deterministic</b></li>
+        <li>“One product, many sellers” is <b>native</b></li>
+        <li>Claim is honest: <i>“you list GTIN X — attach your offer”</i></li>
+        <li>Manufacturer says: <b>“yes, that's mine”</b></li>
+      </ul></div>
+      <div class="col bad"><div class="h">✗ GBP-sourced — divergent</div><ul>
+        <li>Anchored to <b>the seller</b></li>
+        <li>Same product, 50 sellers → <b>50 separate products</b></li>
+        <li>Join key: <b>none</b> — free-text names only</li>
+        <li>De-duplication is <b>fuzzy guesswork</b></li>
+        <li>“One product, many sellers” requires <b>prior reconstruction</b></li>
+        <li>Claim is fabricated: <i>“someone submitted your product…”</i></li>
+        <li>Manufacturer says: <b>“who authorised this?”</b></li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Why it is catastrophic, not merely suboptimal</h3>
+    <ul class="li">${c.catastrophe.map(x=>`<li>${x}</li>`).join('')}</ul>
+  </div>
+  <div class="block"><h3><span class="dot"></span>What the manufacturer says</h3>
+    <div class="callout co-red"><span class="ic">💬</span><div><i>${c.manufacturer}</i></div></div>
+    <p style="margin-top:14px">${c.manufacturerNote}</p>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Legal exposure <span style="font-weight:400;font-size:12px;color:#8A8398">(indicative — requires counsel)</span></h3>
+    <table><thead><tr><th style="width:26%">Area</th><th>Exposure</th></tr></thead><tbody>
+    ${c.legal.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="callout co-red"><span class="ic">⚠️</span><div>${c.legalLine}</div></div>
+  </div>
+  ${key(c.key)}`;
+}
+
+function panelDecide(c){
+  return `${head(c)}${exec(c.exec)}
+  <div class="block"><h3><span class="dot"></span>Decisions required</h3>
+    <table><thead><tr><th style="width:34%">Decision</th><th>Detail</th><th style="width:16%">Owner</th></tr></thead><tbody>
+    ${c.decisions.map(d=>`<tr><td><b>${d.t}</b></td><td>${d.s}</td><td>${d.who}</td></tr>`).join('')}
+    </tbody></table>
+  </div>
+  <div class="block"><h3><span class="dot"></span>Sequence</h3>
+    <ol class="steps">${c.seq.map(s=>`<li><b>${s.p} · ${s.t}</b>${s.s}</li>`).join('')}</ol>
+  </div>
+  ${key(c.key)}`;
+}
+
+const RENDER = { overview:panelOverview, identity:panelIdentity, search:panelSearch, gbp:panelGbp, decide:panelDecide };
+
+const tabsEl = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+
+TABS.forEach((t,i)=>{
+  const b = el(`<button class="tab${i===0?' active':''}" data-t="${t.id}"><span class="n">${i+1}</span>${t.label}</button>`);
+  b.addEventListener('click',()=>select(t.id));
+  tabsEl.appendChild(b);
+  const p = el(`<div class="panel${i===0?' active':''}" id="p-${t.id}"></div>`);
+  p.innerHTML = RENDER[t.id](CONTENT[t.id]);
+  panelsEl.appendChild(p);
+});
+
+function select(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.t===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  history.replaceState(null,'','#'+id);
+}
+if(location.hash && TABS.some(t=>'#'+t.id===location.hash)) select(location.hash.slice(1));
+
+/* fragmentation calculator */
+const cv=document.getElementById('cv'), cr=document.getElementById('cr');
+function calc(){
+  const v=+cv.value, r=+cr.value;
+  document.getElementById('cvv').textContent=v;
+  document.getElementById('crv').textContent=r;
+  document.getElementById('spineN').textContent=v;
+  document.getElementById('gbpN').textContent=(v*r).toLocaleString();
+  document.getElementById('spineS').textContent=`${v} GTIN${v>1?'s':''} under 1 model · ${(v*r).toLocaleString()} offers hang off them`;
+}
+cv.addEventListener('input',calc); cr.addEventListener('input',calc); calc();
+</script>
+</body>
+</html>
